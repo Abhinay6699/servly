@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Archivo:wght@400;500;600;700&amp;family=Hanken+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<!-- Shared App Logic -->
+<script src="app.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#ffddb6",
+                        "surface-bright": "#f9f9f9",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#594325",
+                        "primary-container": "#7b001c",
+                        "surface": "#f9f9f9",
+                        "tertiary": "#342207",
+                        "on-background": "#1a1c1c",
+                        "primary-fixed": "#ffdad9",
+                        "surface-container-highest": "#e2e2e2",
+                        "surface-variant": "#e2e2e2",
+                        "surface-tint": "#ae2d3c",
+                        "surface-container-high": "#e8e8e8",
+                        "on-primary-fixed": "#40000a",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary": "#ffffff",
+                        "inverse-surface": "#2f3131",
+                        "on-secondary-fixed-variant": "#474746",
+                        "secondary": "#5f5e5e",
+                        "inverse-on-surface": "#f1f1f1",
+                        "outline-variant": "#e0bfbe",
+                        "background": "#f9f9f9",
+                        "on-primary-container": "#ff7c83",
+                        "surface-container": "#eeeeee",
+                        "tertiary-fixed-dim": "#e2c19b",
+                        "surface-container-low": "#f3f3f3",
+                        "secondary-fixed": "#e5e2e1",
+                        "on-tertiary-fixed": "#291801",
+                        "surface-dim": "#dadada",
+                        "on-surface-variant": "#584141",
+                        "inverse-primary": "#ffb3b4",
+                        "on-surface": "#1a1c1c",
+                        "tertiary-container": "#4c371a",
+                        "on-primary-fixed-variant": "#8d1227",
+                        "primary": "#52000f",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-container": "#bfa07b",
+                        "error-container": "#ffdad6",
+                        "on-secondary-fixed": "#1c1b1b",
+                        "on-primary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "primary-fixed-dim": "#ffb3b4",
+                        "on-secondary-container": "#636262",
+                        "outline": "#8c7070",
+                        "secondary-container": "#e2dfde"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-sm": "12px",
+                        "stack-lg": "48px",
+                        "unit": "4px",
+                        "gutter": "24px",
+                        "margin-desktop": "80px",
+                        "stack-md": "24px",
+                        "margin-mobile": "20px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Bricolage Grotesque"],
+                        "headline-lg": ["Bricolage Grotesque"],
+                        "label-md": ["Hanken Grotesk"],
+                        "body-lg": ["Hanken Grotesk"],
+                        "headline-md": ["Bricolage Grotesque"],
+                        "display-lg-mobile": ["Bricolage Grotesque"],
+                        "body-md": ["Hanken Grotesk"],
+                        "display-lg": ["Bricolage Grotesque"],
+                        "technical": ["Archivo"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.3", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                        "label-md": ["14px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                        "display-lg-mobile": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        
+        body {
+            background-color: #f9f9f9;
+            color: #1a1c1c;
+            font-family: "Hanken Grotesk", sans-serif;
+            overflow: hidden;
+            min-height: max(884px, 100dvh);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24
+        }
+        .map-bg {
+            background-image: linear-gradient(to bottom, rgba(249, 249, 249, 0.4), rgba(249, 249, 249, 0.1)), url(https://lh3.googleusercontent.com/aida-public/AB6AXuA2-1_OwSeMAWq75JylsbQhtdbkU4FU58MTsuIk-cJI9Du4cOf1WLig2lsrYnQijdd05MWSdNgl-oD-E5uWKw_zKBVhRh34rO355-XpZbnCOBqKeKOpj4-QQqNfshoedF78Gj0cFzBxNaIClP-4_STW7gRZHn6m8WLFN4Z64mWLXGbAxZG31qzmwNtfl5hxy8YtnPWbl8QVEk7lvMZgb1MAoljOQaeHEU4--pWpt-OpIT-n-57QMZbBYIymlBqerjXRgpNYburtNzQn);
+            background-size: cover;
+            background-position: center;
+            filter: grayscale(0.8) contrast(0.95) brightness(1.02);
+        }
+        .bottom-sheet {
+            transition: transform 0.6s cubic-bezier(0.33, 1, 0.68, 1);
+            max-height: 85vh;
+        }
+        .active-chip {
+            border: 1.5px solid #52000f !important;
+            color: #52000f !important;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative m-0">
+<!-- Sticky Top Navigation -->
+<div aria-hidden="true" class="fixed inset-0 z-0 map-bg" data-location="New York City"></div>
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between max-w-container-max mx-auto bg-surface/80 backdrop-blur-xl rounded-none mx-margin-mobile mt-0 px-6 h-16 border-b border-outline-variant/20 shadow-sm">
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center hover:bg-surface-variant/50 transition-colors active:scale-95 duration-200">
+<span class="material-symbols-outlined text-primary">menu</span>
+</button>
+<h1 class="font-headline-md text-headline-md text-primary">Servly</h1>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 flex items-center justify-center hover:bg-surface-variant/50 transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+</button>
+<div class="w-9 h-9 rounded-none border border-outline-variant/30 overflow-hidden">
+<img alt="Profile" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA06KBFUSC0_31wHGrh7bVRo8xF6dHR5LhrIAMkg1z72QgcCjOKDg9dyKsIC2Juubky3M8KYQyigkPnMrUnQuGh5G1saTancCQm-86FEhM03ibrpUzGT75MeojJdztbx7akr3d5GOrjXD_ItUUxt7flnVnxRBXP5GG33vWy9tRNGJmr2Ff0g7SiU24DApeKjtQI40Mmvdr4dKzg-lqSqvHIJQC9DdNap_a1VmswhlONOFdivkpQLIbzI2Zrp4jME-7v6Ouxt6CDCls0"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area / Canvas -->
+<main class="relative z-10 w-full h-screen overflow-hidden pt-16">
+<!-- Bottom Sheet Container -->
+<div class="bottom-sheet absolute bottom-0 left-0 right-0 w-full max-w-container-max mx-auto bg-surface-container-lowest rounded-t-none shadow-[0px_-20px_60px_rgba(0,0,0,0.08)] border-t border-outline/10 flex flex-col translate-y-0" id="bottomSheet">
+<!-- Architectural Drag Handle -->
+<div class="w-full flex justify-center py-6 cursor-grab">
+<div class="w-16 h-0.5 bg-outline-variant"></div>
+</div>
+<div class="px-margin-mobile pb-32 overflow-y-auto scrollbar-hide flex-1">
+<!-- Large Primary Cards (Grid Layout) -->
+<div class="grid grid-cols-2 gap-6 mb-stack-lg">
+<div class="group relative aspect-square bg-white border border-outline-variant/20 p-8 flex flex-col justify-between hover:border-primary/50 transition-all duration-500 cursor-pointer overflow-hidden" onclick="selectService('Roadside')">
+<div class="bg-primary/5 w-14 h-14 flex items-center justify-center text-primary border border-primary/10">
+<span class="material-symbols-outlined text-[32px]">directions_car</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Roadside</h3>
+<div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity duration-700">
+<span class="material-symbols-outlined text-[140px]">directions_car</span>
+</div>
+</div>
+<div class="group relative aspect-square bg-white border border-outline-variant/20 p-8 flex flex-col justify-between hover:border-primary/50 transition-all duration-500 cursor-pointer overflow-hidden" onclick="selectService('Electrician')">
+<div class="bg-primary/5 w-14 h-14 flex items-center justify-center text-primary border border-primary/10">
+<span class="material-symbols-outlined text-[32px]">bolt</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Electrician</h3>
+<div class="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity duration-700">
+<span class="material-symbols-outlined text-[140px]">bolt</span>
+</div>
+</div>
+</div>
+<!-- Filter Chips -->
+<div class="flex gap-4 overflow-x-auto scrollbar-hide mb-stack-lg pb-2">
+<button class="active-chip px-8 py-3 text-label-md bg-white border border-outline-variant/50 whitespace-nowrap transition-all uppercase tracking-widest font-bold">All Services</button>
+<button class="px-8 py-3 text-label-md bg-white border border-outline-variant/50 text-on-surface-variant whitespace-nowrap hover:bg-surface-variant/20 transition-colors uppercase tracking-widest">Emergency</button>
+<button class="px-8 py-3 text-label-md bg-white border border-outline-variant/50 text-on-surface-variant whitespace-nowrap hover:bg-surface-variant/20 transition-colors uppercase tracking-widest">Repair</button>
+<button class="px-8 py-3 text-label-md bg-white border border-outline-variant/50 text-on-surface-variant whitespace-nowrap hover:bg-surface-variant/20 transition-colors uppercase tracking-widest">Install</button>
+</div>
+<!-- Recommended Section -->
+<div class="mb-stack-lg">
+<div class="flex items-center justify-between mb-stack-md border-b border-outline-variant/10 pb-4">
+<h2 class="font-headline-lg-mobile">Recommended for you</h2>
+<button class="text-label-md text-primary font-bold uppercase tracking-widest border-b border-primary/30">View All</button>
+</div>
+<div class="space-y-6">
+<!-- Recommendation Item 1 -->
+<div class="flex items-center p-6 bg-white border border-outline-variant/10 hover:border-primary/40 transition-all duration-300 group cursor-pointer">
+<div class="w-20 h-20 bg-surface-variant/20 overflow-hidden flex-shrink-0 border border-outline-variant/10">
+<img alt="Maintenance" class="w-full h-full object-cover grayscale-[0.5] group-hover:grayscale-0 transition-all duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6aXfZ0tL9hjidLR1BSJZhGREj-ybUx84RKcmRGMt8zXLQeVldOjCQK7ZeBlG31mVIzhmjXRvwfSpyBVzr84LxrTJLhnHiogRaUrV4K-hkBSFG0jLk_xwb4Ge3eI3JOsRQeDH-wLwP3OcRjzw9tzLSUSqTlrUTGLLY2qS7DCBpP6nMWrvqK9DsVYkpkTeQo9x7MqhPkgvEvlcelmBzDej_JrV0ZxRrewSCP57VD9YUiKe4kic4s7V4aIkYvnTyLODoc9PWZRmSOIkZ"/>
+</div>
+<div class="ml-6 flex-1">
+<h4 class="font-label-md text-on-surface text-lg font-bold group-hover:text-primary transition-colors">General Maintenance</h4>
+<div class="flex items-center gap-4 mt-2">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-technical text-label-sm text-on-surface-variant font-medium">4.9</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">•</span>
+<span class="font-technical text-label-sm text-on-surface-variant font-bold">From $89.00</span>
+</div>
+</div>
+<button class="w-12 h-12 flex items-center justify-center group-hover:bg-primary/5 transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">arrow_forward</span>
+</button>
+</div>
+<!-- Recommendation Item 2 -->
+<div class="flex items-center p-6 bg-white border border-outline-variant/10 hover:border-primary/40 transition-all duration-300 group cursor-pointer">
+<div class="w-20 h-20 bg-surface-variant/20 overflow-hidden flex-shrink-0 border border-outline-variant/10">
+<img alt="HVAC" class="w-full h-full object-cover grayscale-[0.5] group-hover:grayscale-0 transition-all duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAR87cJ6tq5lqHz9Hq8q_Gs1Q-C-VooHESKh8fGnjALUbjNQ2jgMUjP_c7T5gQvmS3zZmmVHSlyXQZC0FNjDjWJRUUslX21-AqwWDRbzrhVpiMy6driU55-5i0CoFCYlyOwuYq7S_g3oU4q-Hxnk-AikyO0J7QBc3QAdBMVnBtpRzTgouty6W6Z_lqZamLl2P6Q1AHX4t7d-a6n0nt97xvtLbazlXUygssZqXxKBlb45BhsFLdIWcWH-zb-kb9iG7l468ojAW-smUH7"/>
+</div>
+<div class="ml-6 flex-1">
+<h4 class="font-label-md text-on-surface text-lg font-bold group-hover:text-primary transition-colors">HVAC Inspection</h4>
+<div class="flex items-center gap-4 mt-2">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-technical text-label-sm text-on-surface-variant font-medium">4.8</span>
+</div>
+<span class="text-label-sm text-on-surface-variant">•</span>
+<span class="font-technical text-label-sm text-on-surface-variant font-bold">From $120.00</span>
+</div>
+</div>
+<button class="w-12 h-12 flex items-center justify-center group-hover:bg-primary/5 transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Action Button Area / Bottom Dock -->
+<div class="absolute bottom-[88px] left-0 right-0 px-margin-mobile">
+<button class="w-full h-16 bg-primary text-on-primary rounded-none flex items-center justify-center gap-3 shadow-2xl hover:bg-primary-container transition-all active:scale-[0.98] duration-200">
+<span class="material-symbols-outlined">bolt</span>
+<span class="font-label-md uppercase tracking-[0.2em] font-bold">Book Instant Service</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-6 pb-6 bg-surface border-t border-outline-variant/10 h-20">
+<!-- Home (Active) -->
+<a class="flex flex-col items-center justify-center text-primary border-t-2 border-primary pt-3 transition-all duration-300" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-md text-[10px] uppercase tracking-widest mt-1.5 font-bold">Home</span>
+</a>
+<!-- Services -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-3 hover:text-primary transition-all duration-300" href="#">
+<span class="material-symbols-outlined">build</span>
+<span class="font-label-md text-[10px] uppercase tracking-widest mt-1.5 font-bold">Services</span>
+</a>
+<!-- History -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-3 hover:text-primary transition-all duration-300" href="history.html">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-[10px] uppercase tracking-widest mt-1.5 font-bold">History</span>
+</a>
+<!-- Account -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant pt-3 hover:text-primary transition-all duration-300" href="#" onclick="handleLogout()">
+<span class="material-symbols-outlined">person</span>
+<span class="font-label-md text-[10px] uppercase tracking-widest mt-1.5 font-bold">Logout</span>
+</a>
+</nav>
+<script>
+    // Ensure user is authenticated
+    requireAuth();
+
+    function selectService(type) {
+        AppState.set('serviceType', type);
+        window.location.href = 'location.html';
+    }
+
+    const sheet = document.getElementById('bottomSheet');
+    let startY, currentY;
+
+    sheet.addEventListener('touchstart', (e) => {
+        startY = e.touches[0].clientY;
+    });
+
+    sheet.addEventListener('touchmove', (e) => {
+        currentY = e.touches[0].clientY;
+        const diff = currentY - startY;
+        if (diff > 0) {
+            sheet.style.transform = `translateY(${diff}px)`;
+        }
+    });
+
+    sheet.addEventListener('touchend', (e) => {
+        const diff = currentY - startY;
+        if (diff > 100) {
+            sheet.style.transform = 'translateY(60%)';
+        } else {
+            sheet.style.transform = 'translateY(0)';
+        }
+    });
+
+    const handle = sheet.querySelector('.cursor-grab');
+    let isMinimized = false;
+    handle.addEventListener('click', () => {
+        if (isMinimized) {
+            sheet.style.transform = 'translateY(0)';
+        } else {
+            sheet.style.transform = 'translateY(60%)';
+        }
+        isMinimized = !isMinimized;
+    });
+</script>
+</body></html>

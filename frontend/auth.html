@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Servly | Secure Access</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&amp;family=Bricolage+Grotesque:opsz,wght@12..96,200..800&amp;family=Archivo+Narrow:ital,wght@0,400..700;1,400..700&amp;display=swap" rel="stylesheet"/>
+<!-- Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<!-- Firebase UI -->
+<script src="https://www.gstatic.com/firebasejs/ui/6.1.0/firebase-ui-auth.js"></script>
+<link type="text/css" rel="stylesheet" href="https://www.gstatic.com/firebasejs/ui/6.1.0/firebase-ui-auth.css" />
+<!-- Shared App Logic -->
+<script src="app.js"></script>
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary": "#635d5a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "error": "#ba1a1a",
+                    "on-secondary-fixed-variant": "#4b4642",
+                    "background": "#faf9f6",
+                    "on-tertiary-fixed": "#261907",
+                    "on-surface-variant": "#584141",
+                    "surface": "#faf9f6",
+                    "surface-tint": "#ae2d3c",
+                    "secondary-fixed-dim": "#cdc5c0",
+                    "tertiary-container": "#483823",
+                    "primary": "#52000f",
+                    "on-primary-fixed": "#40000a",
+                    "on-primary": "#ffffff",
+                    "on-surface": "#1a1c1a",
+                    "inverse-on-surface": "#f2f1ee",
+                    "secondary-fixed": "#e9e1dc",
+                    "secondary-container": "#e6ded9",
+                    "outline": "#8c7070",
+                    "surface-dim": "#dbdad7",
+                    "on-primary-fixed-variant": "#8d1227",
+                    "primary-fixed": "#ffdad9",
+                    "on-tertiary-fixed-variant": "#55442e",
+                    "outline-variant": "#e0bfbe",
+                    "primary-fixed-dim": "#ffb3b4",
+                    "primary-container": "#7b001c",
+                    "on-background": "#1a1c1a",
+                    "error-container": "#ffdad6",
+                    "tertiary-fixed-dim": "#dbc3a6",
+                    "on-tertiary-container": "#b8a186",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary-container": "#67625e",
+                    "inverse-surface": "#2f312f",
+                    "surface-bright": "#faf9f6",
+                    "surface-container-high": "#e9e8e5",
+                    "on-primary-container": "#ff7c83",
+                    "surface-container-low": "#f4f3f1",
+                    "surface-container-highest": "#e3e2e0",
+                    "surface-variant": "#e3e2e0",
+                    "tertiary": "#312310",
+                    "inverse-primary": "#ffb3b4",
+                    "tertiary-fixed": "#f8dec1",
+                    "on-error": "#ffffff",
+                    "on-secondary-fixed": "#1e1b18",
+                    "on-secondary": "#ffffff",
+                    "surface-container": "#efeeeb"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin-desktop": "48px",
+                    "container-max": "1280px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "unit": "8px"
+            },
+            "fontFamily": {
+                    "body-lg": ["Public Sans"],
+                    "body-md": ["Public Sans"],
+                    "technical-data": ["Archivo Narrow"],
+                    "headline-md": ["Bricolage Grotesque"],
+                    "headline-xl": ["Bricolage Grotesque"],
+                    "label-sm": ["Archivo Narrow"],
+                    "technical-value": ["Archivo Narrow"],
+                    "headline-lg": ["Bricolage Grotesque"]
+            },
+            "fontSize": {
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "technical-data": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "800"}],
+                    "headline-xl": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                    "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "technical-value": ["20px", {"lineHeight": "1", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.03em", "fontWeight": "800"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .hero-pattern {
+            background-color: #faf9f6;
+            background-image: radial-gradient(#e0bfbe 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+        }
+        .structural-line {
+            background-color: rgba(82, 0, 15, 0.1);
+        }
+    
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+<style>
+        
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+  </head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col m-0">
+<!-- Right Content Side: Login Form -->
+<div class="flex-1 flex flex-col h-full bg-surface">
+<!-- Header for Mobile / Identity for Web -->
+<header class="flex justify-between items-center px-margin-mobile h-16 w-full sticky top-0 bg-surface z-50">
+<div class="font-headline-md text-headline-md text-primary tracking-tight">Servly</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-secondary hover:text-primary transition-colors">language</button>
+<button class="material-symbols-outlined text-secondary hover:text-primary transition-colors">help_outline</button>
+</div>
+</header>
+<main class="flex-1 flex items-center justify-center px-margin-mobile py-12">
+<div class="w-full max-w-md">
+<!-- Branding / Welcome -->
+<div class="mb-10">
+<h2 class="font-headline-lg text-headline-lg text-primary mb-2">Welcome Back</h2>
+<p class="font-body-md text-body-md text-secondary">Access your clinical dashboard and member portal.</p>
+</div>
+<!-- Form -->
+<div id="firebaseui-auth-container" class="mt-8"></div>
+<!-- Footer removed since Firebase handles signup -->
+</div>
+</main>
+<!-- Terms Footer -->
+<footer class="p-margin-mobile mt-auto">
+<div class="flex flex-wrap gap-x-6 gap-y-2 justify-center">
+<a class="font-label-sm text-label-sm text-secondary hover:text-primary uppercase" href="#">Privacy Policy</a>
+<a class="font-label-sm text-label-sm text-secondary hover:text-primary uppercase" href="#">Terms of Service</a>
+<a class="font-label-sm text-label-sm text-secondary hover:text-primary uppercase" href="#">Clinic Standards</a>
+</div>
+</footer>
+</div>
+<!-- Interactive script for feedback -->
+<script>
+        // Start Firebase UI if not logged in
+        if (!redirectIfLoggedIn()) {
+            const ui = new firebaseui.auth.AuthUI(firebase.auth());
+            const uiConfig = {
+                callbacks: {
+                    signInSuccessWithAuthResult: function(authResult, redirectUrl) {
+                        return false; // App.js handles the redirect on auth state change
+                    }
+                },
+                signInFlow: 'popup',
+                signInOptions: [
+                    firebase.auth.EmailAuthProvider.PROVIDER_ID,
+                    firebase.auth.GoogleAuthProvider.PROVIDER_ID
+                ]
+            };
+            ui.start('#firebaseui-auth-container', uiConfig);
+        }
+    </script>
+</body></html>

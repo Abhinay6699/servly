@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Service Status | Servly</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&amp;family=Public+Sans:wght@400;500&amp;family=Archivo+Narrow:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<!-- Shared App Logic -->
+<script src="app.js"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "inverse-surface": "#2f312f",
+                    "on-tertiary-fixed-variant": "#55442e",
+                    "surface-variant": "#e3e2e0",
+                    "on-background": "#1a1c1a",
+                    "on-primary-fixed": "#40000a",
+                    "surface-container-highest": "#e3e2e0",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-container": "#7b001c",
+                    "on-secondary-fixed": "#1e1b18",
+                    "secondary-container": "#e6ded9",
+                    "inverse-on-surface": "#f2f1ee",
+                    "tertiary-fixed-dim": "#dbc3a6",
+                    "tertiary-fixed": "#f8dec1",
+                    "surface-container-high": "#e9e8e5",
+                    "outline-variant": "#e0bfbe",
+                    "on-secondary-container": "#67625e",
+                    "primary": "#52000f",
+                    "on-primary": "#ffffff",
+                    "on-primary-container": "#ff7c83",
+                    "secondary-fixed": "#e9e1dc",
+                    "on-error": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "surface": "#faf9f6",
+                    "primary-fixed-dim": "#ffb3b4",
+                    "on-primary-fixed-variant": "#8d1227",
+                    "on-tertiary-fixed": "#261907",
+                    "error": "#ba1a1a",
+                    "surface-container-low": "#f4f3f1",
+                    "on-tertiary": "#ffffff",
+                    "surface-container": "#efeeeb",
+                    "surface-tint": "#ae2d3c",
+                    "on-surface": "#1a1c1a",
+                    "on-secondary-fixed-variant": "#4b4642",
+                    "on-surface-variant": "#584141",
+                    "primary-fixed": "#ffdad9",
+                    "tertiary-container": "#483823",
+                    "outline": "#8c7070",
+                    "secondary-fixed-dim": "#cdc5c0",
+                    "secondary": "#635d5a",
+                    "error-container": "#ffdad6",
+                    "tertiary": "#312310",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#ffb3b4",
+                    "surface-bright": "#faf9f6",
+                    "on-tertiary-container": "#b8a186",
+                    "surface-dim": "#dbdad7",
+                    "background": "#faf9f6"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin-mobile": "16px",
+                    "margin-desktop": "48px",
+                    "unit": "8px",
+                    "container-max": "1280px",
+                    "gutter": "24px"
+            },
+            "fontFamily": {
+                    "technical-value": ["Archivo Narrow"],
+                    "headline-xl": ["Bricolage Grotesque"],
+                    "headline-md": ["Bricolage Grotesque"],
+                    "headline-lg": ["Bricolage Grotesque"],
+                    "technical-data": ["Archivo Narrow"],
+                    "label-sm": ["Archivo Narrow"],
+                    "body-lg": ["Public Sans"],
+                    "body-md": ["Public Sans"]
+            },
+            "fontSize": {
+                    "technical-value": ["20px", {"lineHeight": "1", "letterSpacing": "0em", "fontWeight": "500"}],
+                    "headline-xl": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "800"}],
+                    "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                    "technical-data": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .map-gradient-overlay {
+            background: linear-gradient(to bottom, transparent 0%, #faf9f6 90%);
+        }
+        .stepper-line {
+            width: 2px;
+            background: repeating-linear-gradient(to bottom, #8c7070 0, #8c7070 4px, transparent 4px, transparent 8px);
+        }
+    
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+<style>
+        
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+  </head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative m-0">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky z-50 bg-surface dark:bg-surface-dim border-b border-outline-variant/10 dark:border-outline/10 flex items-center justify-between px-margin-mobile h-16">
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors p-2 rounded-full" data-icon="arrow_back">arrow_back</button>
+<h1 class="font-headline-md text-headline-md text-primary dark:text-primary-fixed-dim">Service Status</h1>
+</div>
+<button class="material-symbols-outlined text-primary dark:text-primary-fixed-dim hover:bg-surface-container-high dark:hover:bg-surface-container-highest transition-colors p-2 rounded-full" data-icon="more_vert">more_vert</button>
+</header>
+<main class="flex-grow pb-24">
+<!-- Map Section -->
+<section class="relative h-64 w-full bg-surface-container overflow-hidden">
+<img alt="Service Map" class="w-full h-full object-cover opacity-60" data-alt="A sophisticated, minimalist map of a modern metropolitan area with muted stone and alabaster tones. The map features a faint, elegant crimson route line connecting two distinct points. Soft morning light casts gentle shadows over the stylized architectural blocks of the city. The overall aesthetic is clean, technical, and high-end, matching a luxury service application's visual identity." data-location="London" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOFBT1SDgo459kYfLWZsw7njd16wg2oQQBiR95PTEwItKuKoCpFT7kUcIeX8a8WNGZjXolAe2KY1f1osZzlTpMPO5dmvq7jw_0h9s5dkCs7mO6IWoyI1eF7JgBTagiNbJgb9fh2c_x8vYvnpOrc0oUv3WOWEjP4KxYg_zA-m_xNbxmg_vUIcT1DuRJsyCjBQw0BexLmEwliWXtx85xaNtgy-5D2vOd4SbRwsic7pWcFvc7WwDc0RAuwRNN0JXAlr987fHCHtpCTFhr"/>
+<div class="absolute inset-0 map-gradient-overlay"></div>
+<!-- Map Markers -->
+<div class="absolute top-1/4 left-1/3 flex flex-col items-center">
+<div class="bg-primary p-2 rounded-full shadow-lg">
+<span class="material-symbols-outlined text-white text-xl" data-icon="home" style="font-variation-settings: 'FILL' 1;">home</span>
+</div>
+</div>
+<div class="absolute bottom-1/3 right-1/4 flex flex-col items-center">
+<div class="bg-primary-container p-2 rounded-full shadow-lg animate-pulse">
+<span class="material-symbols-outlined text-on-primary-container text-xl" data-icon="directions_car" style="font-variation-settings: 'FILL' 1;">directions_car</span>
+</div>
+</div>
+</section>
+<!-- Main Status Card -->
+<div class="px-margin-mobile -mt-16 relative z-10">
+<div class="bg-white border border-outline-variant/20 rounded-xl p-6 shadow-sm">
+<div class="flex justify-between items-start mb-6">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-outline mb-1 block">Current Progress</span>
+<h2 id="status-main" class="font-headline-lg text-headline-lg text-primary leading-tight">Finding Helper...</h2>
+</div>
+<div class="bg-primary-container px-4 py-2 rounded-lg flex flex-col items-center">
+<span class="font-technical-data text-technical-data text-on-primary-container">ETA</span>
+<span id="status-eta" class="font-technical-value text-technical-value text-on-primary-container">-- mins</span>
+</div>
+</div>
+<!-- Specialist Profile -->
+<div id="helper-profile" class="hidden items-center gap-4 py-4 border-y border-outline-variant/10">
+<div class="relative">
+<img alt="Specialist Profile" class="w-16 h-16 rounded-full object-cover border-2 border-primary/10" data-alt="A professional portrait of a senior concierge specialist with a confident and friendly expression. The individual is wearing a high-quality, dark charcoal clinical or corporate uniform. The lighting is soft and studio-quality against a warm, neutral background. The photograph conveys reliability, medical authority, and premium service standards, maintaining a consistent high-contrast editorial look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOF_9yk47P-LNMTfbjjHUeARt1X7286GxZuoN0UmefV1p6to0XMt3TfOpK86hzvAbwYwjpAY6pdc-pkgsiR84wchvmcwSTqpoabjlCwmDs0RTtGYDiAlOVYVq-JrbUplVUhV0PCm7O79Zr0vpylPQOTzbvU9O0gPk1rSegIe856YuabJZhrhmxBFwu7zmDOGVFGPnbXV53J6gQN4r4mwxki1_0o-Jk3jahaJ9E_Wa0WcPQ_TcbqpVSfubZdziYKF2l-a6aYRsyHHUE"/>
+<div class="absolute -bottom-1 -right-1 bg-white rounded-full p-0.5">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="verified" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<div class="flex-grow">
+<h3 id="helper-name" class="font-headline-md text-headline-md text-on-surface leading-none mb-1">Loading...</h3>
+<p class="font-technical-data text-technical-data text-outline mb-1">Specialist</p>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span id="helper-rating" class="font-technical-data text-technical-data text-on-surface">-- Rating</span>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="w-12 h-12 rounded-full border border-primary text-primary flex items-center justify-center hover:bg-primary-fixed transition-colors">
+<span class="material-symbols-outlined" data-icon="call">call</span>
+</button>
+<button id="chat-btn" onclick="window.location.href='chat.html'" class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary-container transition-colors shadow-md">
+<span class="material-symbols-outlined" data-icon="chat_bubble">chat_bubble</span>
+</button>
+</div>
+</div>
+<!-- Service Breakdown -->
+<div class="mt-6">
+<h4 class="font-label-sm text-label-sm uppercase tracking-widest text-outline mb-4">Service Breakdown</h4>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-3 bg-surface-container-low border border-outline-variant/10 rounded-lg">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="battery_charging_full">build</span>
+<span id="breakdown-active" class="font-body-md text-body-md font-medium text-on-surface">Loading Service...</span>
+</div>
+<span class="font-technical-data text-technical-data text-primary">Active</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-low border border-outline-variant/10 rounded-lg">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline" data-icon="engineering">engineering</span>
+<span class="font-body-md text-body-md font-medium text-on-surface">Technical Inspection</span>
+</div>
+<span class="font-technical-data text-technical-data text-outline">Pending</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Log / Status History -->
+<section class="px-margin-mobile mt-8">
+<h4 class="font-headline-md text-headline-md text-primary mb-6">Status History</h4>
+<div id="status-history-container" class="relative pl-6 space-y-8">
+<div class="absolute left-[7px] top-2 bottom-2 stepper-line"></div>
+<!-- Dynamic History Items -->
+<div class="relative flex items-start gap-4">
+<div class="absolute -left-[23px] top-1 w-4 h-4 bg-primary rounded-full border-2 border-surface flex items-center justify-center">
+<div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+</div>
+<div>
+<p class="font-technical-data text-technical-data text-primary">Loading History...</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 rounded-t-xl bg-surface dark:bg-surface-dim border-t border-outline-variant/20 dark:border-outline/20 flex justify-around items-center h-20 px-4 pb-2">
+<!-- Status Tab (Active) -->
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 transition-all scale-95 duration-150 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="location_searching" style="font-variation-settings: 'FILL' 1;">location_searching</span>
+<span class="font-label-sm text-label-sm">Status</span>
+</a>
+<!-- Activity Tab -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-secondary-fixed-variant hover:text-primary dark:hover:text-primary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="assignment">assignment</span>
+<span class="font-label-sm text-label-sm">Activity</span>
+</a>
+<!-- History Tab -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-secondary-fixed-variant hover:text-primary dark:hover:text-primary-fixed-dim transition-all" href="history.html">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-sm text-label-sm">History</span>
+</a>
+<!-- Support Tab -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-on-secondary-fixed-variant hover:text-primary dark:hover:text-primary-fixed-dim transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="support_agent">support_agent</span>
+<span class="font-label-sm text-label-sm">Support</span>
+</a>
+</nav>
+<script>
+        requireAuth();
+        let ws = null;
+
+        async function fetchStatus() {
+            const reqId = AppState.get('currentRequestId');
+            if (!reqId) {
+                // If no request, maybe redirect home? For now just return.
+                return;
+            }
+
+            try {
+                const res = await authenticatedFetch(`${API}/request/${reqId}`);
+                if (!res.ok) throw new Error("Failed to fetch request");
+                
+                const data = await res.json();
+                
+                // Update basic status
+                document.getElementById('status-main').innerText = data.status;
+                document.getElementById('status-eta').innerText = data.predicted_eta ? `${data.predicted_eta} mins` : '--';
+
+                // Update service breakdown dynamically based on the request's service type
+                document.getElementById('breakdown-active').innerText = data.service_type;
+
+                // Handle History Timeline Dynamically
+                const timelineContainer = document.getElementById('status-history-container');
+                if (data.status === 'Completed') {
+                    timelineContainer.innerHTML = `
+                        <div class="absolute left-[7px] top-2 bottom-2 stepper-line"></div>
+                        <div class="relative flex items-start gap-4">
+                            <div class="absolute -left-[23px] top-1 w-4 h-4 bg-primary rounded-full border-2 border-surface flex items-center justify-center">
+                                <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+                            </div>
+                            <div>
+                                <p class="font-technical-data text-technical-data text-primary">Job Completed</p>
+                                <p class="font-body-md text-body-md text-on-surface-variant mt-1">Service has been completed successfully.</p>
+                            </div>
+                        </div>`;
+                } else if (data.status === 'Assigned' || data.status === 'Accepted') {
+                    timelineContainer.innerHTML = `
+                        <div class="absolute left-[7px] top-2 bottom-2 stepper-line"></div>
+                        <div class="relative flex items-start gap-4">
+                            <div class="absolute -left-[23px] top-1 w-4 h-4 bg-primary rounded-full border-2 border-surface flex items-center justify-center">
+                                <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+                            </div>
+                            <div>
+                                <p class="font-technical-data text-technical-data text-primary">Specialist Assigned</p>
+                                <p class="font-body-md text-body-md text-on-surface-variant mt-1">${data.assigned_helper !== 'No helper available' ? data.assigned_helper + ' has been assigned.' : 'Checking availability...'}</p>
+                            </div>
+                        </div>
+                        <div class="relative flex items-start gap-4">
+                            <div class="absolute -left-[23px] top-1 w-4 h-4 bg-outline rounded-full border-2 border-surface"></div>
+                            <div>
+                                <p class="font-technical-data text-technical-data text-outline">Request Received</p>
+                                <p class="font-body-md text-body-md text-on-surface-variant mt-1">Order #${data.id} has been logged.</p>
+                            </div>
+                        </div>`;
+                }
+
+                // If a real helper is assigned, fetch their profile
+                if (data.assigned_helper && data.assigned_helper !== "No helper available" && data.status !== 'Finding Helper...') {
+                    document.getElementById('helper-profile').classList.remove('hidden');
+                    document.getElementById('helper-profile').classList.add('flex');
+                    document.getElementById('helper-name').innerText = data.assigned_helper;
+                    AppState.set('helperName', data.assigned_helper);
+
+                    // Fetch helper details (rating, etc.)
+                    try {
+                        const helperRes = await authenticatedFetch(`${API}/helper-profile/${data.assigned_helper}`);
+                        if (helperRes.ok) {
+                            const helperData = await helperRes.json();
+                            if (helperData.reliability_score) {
+                                document.getElementById('helper-rating').innerText = `${helperData.reliability_score} Rating`;
+                            }
+                        }
+                    } catch (err) {
+                        console.error("Could not fetch helper profile details", err);
+                    }
+                } else {
+                    // Hide profile if no helper assigned yet
+                    document.getElementById('helper-profile').classList.add('hidden');
+                    document.getElementById('helper-profile').classList.remove('flex');
+                }
+
+                if (data.status === 'Completed') {
+                if (data.status === 'Completed') {
+                    if (ws) ws.close();
+                    window.location.href = 'rating.html';
+                }
+            } catch (e) {
+                console.error("Error fetching status:", e);
+            }
+        }
+
+        function setupWebSocket(reqId) {
+            // Determine WS URL based on API URL
+            const wsUrl = API.replace('http', 'ws') + `/ws/${reqId}`;
+            ws = new WebSocket(wsUrl);
+            
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                if (message.status) {
+                    console.log("WebSocket status update received:", message.status);
+                    // Fetch full data to update UI (helper profile, ETA, etc)
+                    fetchStatus();
+                }
+            };
+
+            ws.onerror = (error) => {
+                console.error("WebSocket error:", error);
+            };
+
+            ws.onclose = () => {
+                console.log("WebSocket connection closed.");
+            };
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const reqId = AppState.get('currentRequestId');
+            fetchStatus(); // Initial fetch
+            if (reqId) {
+                setupWebSocket(reqId);
+            }
+        });
+
+        // Simple micro-interaction for buttons
+        document.querySelectorAll('button, a').forEach(el => {
+            el.addEventListener('mousedown', () => {
+                el.style.transform = 'scale(0.96)';
+                el.style.opacity = '0.8';
+            });
+            el.addEventListener('mouseup', () => {
+                el.style.transform = '';
+                el.style.opacity = '';
+            });
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = '';
+                el.style.opacity = '';
+            });
+        });
+
+        // Atmospheric effect: Pulse the ETA card subtly
+        const etaCard = document.querySelector('.bg-primary-container');
+        if (etaCard) {
+            setInterval(() => {
+                etaCard.style.transition = 'background-color 2s ease';
+                etaCard.style.backgroundColor = '#620016';
+                setTimeout(() => {
+                    etaCard.style.backgroundColor = '#7b001c';
+                }, 1000);
+            }, 2000);
+        }
+    </script>
+</body></html>

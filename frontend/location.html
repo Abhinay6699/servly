@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Confirm Location</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Bricolage Grotesque, Archivo, and Hanken Grotesk -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&amp;family=Archivo:wght@400;500;600&amp;family=Hanken+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<!-- Shared App Logic -->
+<script src="app.js"></script>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                "tertiary-fixed": "#ffddb6",
+                "surface-bright": "#f9f9f9",
+                "on-error": "#ffffff",
+                "on-tertiary-fixed-variant": "#594325",
+                "primary-container": "#7b001c",
+                "surface": "#f9f9f9",
+                "tertiary": "#342207",
+                "on-background": "#1a1c1c",
+                "primary-fixed": "#ffdad9",
+                "surface-container-highest": "#e2e2e2",
+                "surface-variant": "#e2e2e2",
+                "surface-tint": "#ae2d3c",
+                "surface-container-high": "#e8e8e8",
+                "on-primary-fixed": "#40000a",
+                "on-tertiary": "#ffffff",
+                "on-secondary": "#ffffff",
+                "inverse-surface": "#2f3131",
+                "on-secondary-fixed-variant": "#474746",
+                "secondary": "#5f5e5e",
+                "inverse-on-surface": "#f1f1f1",
+                "outline-variant": "#e0bfbe",
+                "background": "#f9f9f9",
+                "on-primary-container": "#ff7c83",
+                "surface-container": "#eeeeee",
+                "tertiary-fixed-dim": "#e2c19b",
+                "surface-container-low": "#f3f3f3",
+                "secondary-fixed": "#e5e2e1",
+                "on-tertiary-fixed": "#291801",
+                "surface-dim": "#dadada",
+                "on-surface-variant": "#584141",
+                "inverse-primary": "#ffb3b4",
+                "on-surface": "#1a1c1c",
+                "tertiary-container": "#4c371a",
+                "on-primary-fixed-variant": "#8d1227",
+                "primary": "#52000f",
+                "surface-container-lowest": "#ffffff",
+                "on-error-container": "#93000a",
+                "on-tertiary-container": "#bfa07b",
+                "error-container": "#ffdad6",
+                "on-secondary-fixed": "#1c1b1b",
+                "on-primary": "#ffffff",
+                "error": "#ba1a1a",
+                "secondary-fixed-dim": "#c8c6c5",
+                "primary-fixed-dim": "#ffb3b4",
+                "on-secondary-container": "#636262",
+                "outline": "#8c7070",
+                "secondary-container": "#e2dfde"
+              },
+              "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+              },
+              "spacing": {
+                "stack-sm": "12px",
+                "stack-lg": "48px",
+                "unit": "4px",
+                "gutter": "24px",
+                "margin-desktop": "80px",
+                "stack-md": "24px",
+                "margin-mobile": "20px"
+              },
+              "fontFamily": {
+                "headline-lg-mobile": ["Hanken Grotesk"],
+                "headline-lg": ["Hanken Grotesk"],
+                "label-md": ["Hanken Grotesk"],
+                "body-lg": ["Hanken Grotesk"],
+                "headline-md": ["Hanken Grotesk"],
+                "display-lg-mobile": ["Hanken Grotesk"],
+                "body-md": ["Hanken Grotesk"],
+                "display-lg": ["Hanken Grotesk"],
+                "header": ["Bricolage Grotesque"],
+                "technical": ["Archivo"]
+              },
+              "fontSize": {
+                "headline-lg-mobile": ["24px", {"lineHeight": "1.3", "letterSpacing": "0", "fontWeight": "600"}],
+                "headline-lg": ["32px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                "label-md": ["14px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "1.4", "fontWeight": "500"}],
+                "display-lg-mobile": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .shadow-premium {
+            box-shadow: 0px 8px 24px rgba(0, 0, 0, 0.06);
+        }
+        .map-container {
+            filter: grayscale(0.4) brightness(0.9) contrast(1.1);
+        }
+        .bottom-sheet-transition {
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+          min-height: max(884px, 100dvh);
+        }
+        h1, h2 {
+            font-family: 'Bricolage Grotesque', sans-serif !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.03em !important;
+        }
+        .technical-font {
+            font-family: 'Archivo', sans-serif !important;
+        }
+    
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative m-0">
+<!-- Top App Bar -->
+<header class="w-full top-0 left-0 absolute z-50 flex items-center px-margin-mobile py-6 bg-transparent text-primary transition-opacity duration-200">
+<button onclick="window.location.href='index.html'" class="material-symbols-outlined text-[28px] hover:opacity-80 transition-opacity" data-icon="arrow_back">arrow_back</button>
+<h1 class="ml-4 text-[24px] tracking-tight text-on-surface">Confirm Location</h1>
+</header>
+<!-- Full Screen Map Background -->
+<main class="relative h-screen w-full overflow-hidden">
+<div class="absolute inset-0 z-0 map-container">
+<img class="w-full h-full object-cover" data-alt="A sophisticated digital map view of a luxury Manhattan neighborhood. Modern, architectural visual style with cooler tones." data-location="New York" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaA3swKrKAgCKQAhKromklZYcKYRCu2NkS0iLMiV95Xdp-YzAd2RV_FeuFwh72M2linYH81_EggYejBK3agjYyDyQsDFxJ1ZAVbRBcfAmWEmUQjhrdup0qhGixOqj1di445l5otNYIKAMzbYAdti9zjCnBYTxIlumIUjPshrc2XJu6zgWVo1D3yJXMyHHwHsathND54x9vjV8hXFVIT8Tbb7OuePihIbNs-IWOrxrzKIZ03EeudY43d-rEx3J5sfISB6Xg-P3k-H9N"/>
+<!-- Pin Overlay -->
+<div class="absolute inset-0 flex items-center justify-center pointer-events-none pb-32">
+<div class="relative flex flex-col items-center">
+<div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center border-2 border-surface shadow-premium animate-pulse">
+<span class="material-symbols-outlined text-on-primary text-xl" style="font-variation-settings: 'FILL' 1;">person_pin_circle</span>
+</div>
+<div class="w-1.5 h-1.5 bg-primary-container rounded-full mt-1.5 opacity-60"></div>
+</div>
+</div>
+</div>
+<!-- Bottom Sheet -->
+<section class="fixed bottom-0 left-0 right-0 w-full z-40 h-[48%] bg-surface-container-lowest rounded-t-[24px] shadow-premium flex flex-col bottom-sheet-transition" id="bottomSheet">
+<!-- Architectural Drag Indicator -->
+<div class="w-10 h-1 bg-outline-variant/30 rounded-full mx-auto mt-4 mb-1"></div>
+<div class="flex-1 flex flex-col px-margin-mobile py-6">
+<!-- Header / Navigation -->
+<div class="flex items-center justify-between mb-stack-md">
+<div class="flex items-center gap-4">
+<button class="w-9 h-9 rounded-full border border-outline-variant/50 flex items-center justify-center hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]" data-icon="chevron_left">chevron_left</span>
+</button>
+<span class="font-label-md text-label-md uppercase tracking-[0.1em] text-on-surface-variant/80">Selected Location</span>
+</div>
+</div>
+<!-- Address Display Area -->
+<div class="bg-surface-container-lowest rounded-lg p-6 border border-outline-variant/50 flex items-start justify-between group cursor-pointer hover:border-primary/50 transition-all shadow-sm">
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-primary mt-1" data-icon="location_on" style="font-variation-settings: 'FILL' 1;">location_on</span>
+<div>
+<h2 id="display-address-primary" class="text-[24px] text-on-surface mb-1 tracking-tight">
+<span class="technical-font">Fetching</span> your location...
+                            </h2>
+<p id="display-address-secondary" class="font-body-md text-on-surface-variant opacity-70">
+                                Please wait...
+                            </p>
+</div>
+</div>
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant text-body-lg" data-icon="edit">edit</span>
+</button>
+</div>
+<!-- Status Chips -->
+<div class="mt-stack-sm flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+<div class="flex-shrink-0 bg-secondary-container/50 text-on-secondary-container px-4 py-2 rounded-full flex items-center gap-2 border border-outline-variant/30">
+<span class="material-symbols-outlined text-[16px]" data-icon="speed">speed</span>
+<span class="font-label-md text-[13px] uppercase tracking-wide technical-font">3 min away</span>
+</div>
+<div class="flex-shrink-0 bg-surface-container-high text-on-surface-variant px-4 py-2 rounded-full flex items-center gap-2 border border-outline-variant/30">
+<span class="material-symbols-outlined text-[16px]" data-icon="verified">verified</span>
+<span class="font-label-md text-[13px] uppercase tracking-wide">Premium Pickup</span>
+</div>
+</div>
+<!-- Spacer -->
+<div class="flex-grow"></div>
+<!-- Primary CTA -->
+<div class="pb-8">
+<button id="confirm-btn" class="w-full bg-primary-container text-white py-5 rounded-lg font-label-md text-label-md uppercase tracking-[0.15em] shadow-lg hover:brightness-110 transition-all active:scale-[0.98] flex items-center justify-center gap-3">
+<span id="confirm-text">Confirm Pickup Location</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<script>
+        requireAuth();
+
+        let currentLat = null;
+        let currentLon = null;
+        let fullAddress = 'Fetching location...';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Geolocation logic
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(async (position) => {
+                    currentLat = position.coords.latitude;
+                    currentLon = position.coords.longitude;
+                    
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${currentLat}&lon=${currentLon}&format=json`);
+                        const data = await res.json();
+                        fullAddress = data?.display_name || `Lat: ${currentLat.toFixed(4)}, Lon: ${currentLon.toFixed(4)}`;
+                        
+                        // Parse address loosely for UI
+                        const parts = fullAddress.split(',');
+                        document.getElementById('display-address-primary').innerHTML = `<span class="technical-font">${parts[0] || 'Unknown'}</span>`;
+                        document.getElementById('display-address-secondary').innerText = parts.slice(1, 3).join(',') || `Lat: ${currentLat.toFixed(4)}, Lon: ${currentLon.toFixed(4)}`;
+                    } catch (e) {
+                        document.getElementById('display-address-primary').innerText = "Location Found";
+                        document.getElementById('display-address-secondary').innerText = `Lat: ${currentLat.toFixed(4)}, Lon: ${currentLon.toFixed(4)}`;
+                    }
+                }, (error) => {
+                    document.getElementById('display-address-primary').innerText = "Location Access Denied";
+                    document.getElementById('display-address-secondary').innerText = "Please enable location services.";
+                }, { enableHighAccuracy: true, timeout: 10000 });
+            }
+
+            // Confirm Button Logic
+            const confirmBtn = document.getElementById('confirm-btn');
+            confirmBtn.addEventListener('click', async () => {
+                const user = AppState.get('currentUser');
+                const serviceType = AppState.get('serviceType') || 'General';
+                
+                const originalText = document.getElementById('confirm-text').innerText;
+                document.getElementById('confirm-text').innerText = 'Finding Helper...';
+                confirmBtn.disabled = true;
+
+                try {
+                    const response = await authenticatedFetch(`${API}/create-request`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: user?.name || "User",
+                            phone: user?.phone || "0000000000",
+                            service_type: serviceType,
+                            distance: Math.floor(Math.random() * 15) + 1,
+                            time_of_day: new Date().getHours(),
+                            traffic_level: Math.floor(Math.random() * 3) + 1,
+                            problem_description: `Location: ${fullAddress} | Need assistance ASAP`
+                        })
+                    });
+
+                    if (!response.ok) throw new Error(`Server error ${response.status}`);
+                    const result = await response.json();
+
+                    AppState.set('currentRequestId', result.request_id);
+                    window.location.href = 'status.html';
+                } catch (error) {
+                    console.error("Request Error:", error);
+                    alert("Failed to create request. Please check your internet and try again.");
+                    document.getElementById('confirm-text').innerText = originalText;
+                    confirmBtn.disabled = false;
+                }
+            });
+
+            // Bottom Sheet interaction
+            const sheet = document.getElementById('bottomSheet');
+            let startY = 0;
+
+            sheet.addEventListener('touchstart', (e) => {
+                startY = e.touches[0].clientY;
+            });
+
+            sheet.addEventListener('touchmove', (e) => {
+                const touchY = e.touches[0].clientY;
+                const deltaY = touchY - startY;
+                if (deltaY > 0) { 
+                    sheet.style.transform = `translateY(${deltaY}px)`;
+                }
+            });
+
+            sheet.addEventListener('touchend', (e) => {
+                const touchY = e.changedTouches[0].clientY;
+                const deltaY = touchY - startY;
+                if (deltaY > 120) {
+                    sheet.style.transform = `translateY(0px)`;
+                } else {
+                    sheet.style.transform = `translateY(0px)`;
+                }
+            });
+        });
+    </script>
+</body></html>

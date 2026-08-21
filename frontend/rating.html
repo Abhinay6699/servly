@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Servly - Rate Your Experience</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&amp;family=Archivo:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<!-- Shared App Logic -->
+<script src="app.js"></script>
+<style>
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .star-active {
+            font-variation-settings: 'FILL' 1;
+            color: #52000f; /* Primary color */
+        }
+        .bottom-sheet-transition {
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .dim-overlay {
+            background-color: rgba(26, 28, 28, 0.6);
+            backdrop-filter: blur(4px);
+        }
+        
+        /* New Typography Styles from DESIGN_SYSTEM_31 */
+        .font-header {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        .font-technical {
+            font-family: 'Archivo', sans-serif;
+        }
+    
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed": "#ffddb6",
+                      "surface-bright": "#f9f9f9",
+                      "on-error": "#ffffff",
+                      "on-tertiary-fixed-variant": "#594325",
+                      "primary-container": "#7b001c",
+                      "surface": "#f9f9f9",
+                      "tertiary": "#342207",
+                      "on-background": "#1a1c1c",
+                      "primary-fixed": "#ffdad9",
+                      "surface-container-highest": "#e2e2e2",
+                      "surface-variant": "#e2e2e2",
+                      "surface-tint": "#ae2d3c",
+                      "surface-container-high": "#e8e8e8",
+                      "on-primary-fixed": "#40000a",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary": "#ffffff",
+                      "inverse-surface": "#2f3131",
+                      "on-secondary-fixed-variant": "#474746",
+                      "secondary": "#5f5e5e",
+                      "inverse-on-surface": "#f1f1f1",
+                      "outline-variant": "#e0bfbe",
+                      "background": "#f9f9f9",
+                      "on-primary-container": "#ff7c83",
+                      "surface-container": "#eeeeee",
+                      "tertiary-fixed-dim": "#e2c19b",
+                      "surface-container-low": "#f3f3f3",
+                      "secondary-fixed": "#e5e2e1",
+                      "on-tertiary-fixed": "#291801",
+                      "surface-dim": "#dadada",
+                      "on-surface-variant": "#584141",
+                      "inverse-primary": "#ffb3b4",
+                      "on-surface": "#1a1c1c",
+                      "tertiary-container": "#4c371a",
+                      "on-primary-fixed-variant": "#8d1227",
+                      "primary": "#52000f",
+                      "surface-container-lowest": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "on-tertiary-container": "#bfa07b",
+                      "error-container": "#ffdad6",
+                      "on-secondary-fixed": "#1c1b1b",
+                      "on-primary": "#ffffff",
+                      "error": "#ba1a1a",
+                      "secondary-fixed-dim": "#c8c6c5",
+                      "primary-fixed-dim": "#ffb3b4",
+                      "on-secondary-container": "#636262",
+                      "outline": "#8c7070",
+                      "secondary-container": "#e2dfde"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "stack-sm": "12px",
+                      "stack-lg": "48px",
+                      "unit": "4px",
+                      "gutter": "24px",
+                      "margin-desktop": "80px",
+                      "stack-md": "24px",
+                      "margin-mobile": "20px"
+              },
+              "fontFamily": {
+                      "headline-lg-mobile": ["Bricolage Grotesque"],
+                      "headline-lg": ["Bricolage Grotesque"],
+                      "label-md": ["Archivo"],
+                      "body-lg": ["Archivo"],
+                      "headline-md": ["Bricolage Grotesque"],
+                      "display-lg-mobile": ["Bricolage Grotesque"],
+                      "body-md": ["Archivo"],
+                      "display-lg": ["Bricolage Grotesque"]
+              }
+            },
+          },
+        }
+      </script>
+<style>
+        
+        body {
+            min-height: max(884px, 100dvh);
+            font-family: 'Archivo', sans-serif;
+        }
+    
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative m-0">
+<!-- Mock Background Content -->
+<div class="fixed inset-0 z-0">
+<header class="flex justify-between items-center px-margin-mobile h-16 w-full border-b border-outline-variant bg-surface">
+<h1 class="font-header text-[24px] text-primary">Servly</h1>
+<div class="w-10 h-10 rounded-full overflow-hidden border border-outline-variant">
+<img alt="User Profile" data-alt="A professional headshot of a person with a warm, friendly expression. The portrait is taken in a brightly lit, minimalist architectural studio with neutral tones and soft natural light. The overall aesthetic is one of quiet luxury, cleanliness, and sophisticated modernism, mirroring the app's refined color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA9298SyEooEASFxc777R3LGcfoQsm0QJsHz19BPENXAXvrpCvlyyfi2VI84ATV0YlsMmvymG5KFtuB-QKeGli1yXji2LNP7BZ2gWb6ZYMewasTbCaksIJln-xnDbFl-Iz1D_li9CJqZv9WSjlIxxUcwRPesdUZpDaxb6vW_Ca2gohEIaVcXBnuIcoESfHxLQB8GlurDsWTkjA_stnH03rpTlE2VK5nSdXWNe9Y8NA2mM_JsA-o4DbeohESJgLCbwxVha-hAQREKDy0"/>
+</div>
+</header>
+<main class="max-w-2xl mx-auto px-margin-mobile py-stack-lg">
+<div class="grid grid-cols-1 gap-gutter">
+<div class="bg-surface-container-low p-stack-lg rounded-lg border border-outline-variant">
+<h2 class="font-header text-2xl text-on-surface mb-stack-md">Booking Summary</h2>
+<p class="font-technical text-lg text-on-surface-variant mb-stack-sm">Premium Butler Service • July 24</p>
+<div class="h-px bg-outline-variant w-full my-stack-md"></div>
+<div class="flex justify-between items-center">
+<span class="font-technical font-semibold text-xs uppercase tracking-widest text-on-surface-variant">Status</span>
+<span class="px-3 py-1 bg-primary-container text-on-primary-container rounded-full font-technical font-semibold text-[12px]">Completed</span>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Bottom Sheet Overlay -->
+<div class="fixed inset-0 z-[100] dim-overlay" id="dim-overlay">
+<!-- Bottom Sheet -->
+<div class="fixed bottom-0 left-0 right-0 max-w-2xl mx-auto bg-surface-container-lowest rounded-t-xl bottom-sheet-transition translate-y-0 h-[640px] flex flex-col shadow-[0px_-12px_32px_rgba(0,0,0,0.1)]" id="bottom-sheet">
+<!-- Grab Bar -->
+<div class="w-full flex justify-center py-4">
+<div class="w-12 h-1 bg-outline-variant rounded-full"></div>
+</div>
+<div class="flex-1 overflow-y-auto px-margin-mobile pb-stack-lg">
+<!-- Header -->
+<div class="text-center mt-stack-md">
+<h3 class="font-header text-3xl text-on-surface">Rate your experience</h3>
+<p class="font-technical text-base text-on-surface-variant mt-2">How was your service today?</p>
+</div>
+<!-- Profile Section -->
+<div class="flex flex-col items-center mt-stack-lg">
+<div class="w-24 h-24 rounded-full p-1 border border-outline-variant bg-surface">
+<img alt="Alex Rivers" class="w-full h-full rounded-full object-cover" data-alt="A charismatic professional helper named Alex Rivers, with a kind and approachable demeanor. He is photographed in a high-end, contemporary interior with warm alabaster walls and deep garnet accents. The lighting is soft and cinematic, creating a prestigious yet trustworthy atmosphere consistent with the Servly brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABDXcGSslYOh1kli2mpSfPh9vWJFLRgzsyN6n4oF55d6bb1M4z1TxYqz_la0Pae0_qb4157tB_XEhkL0f5NJoH9_1r_MjT74Fxm_CCs5ll_2Ooyif4Lz4gRWTFvCliiJ3e8AvsayGOui_yAbM0q28uRNa-sQ6FqsP0JRJY0ZkUvep7ICDMuDbiDptEL1CEk8Mokam4IT11GNGUQrLHfRFaSJ3Le_ICuMykc-R3voXcPikBaYlU89LQF4ARWQdqSxd1lVYfL4bDQxub"/>
+</div>
+<p id="rating-helper-name" class="font-header text-2xl text-on-surface mt-stack-sm">Alex Rivers</p>
+<span class="font-technical font-semibold text-[12px] uppercase tracking-[0.1em] text-primary mt-1">Specialist</span>
+</div>
+<!-- Rating Stars -->
+<div class="flex justify-center gap-4 mt-stack-lg">
+<button class="star-btn focus:outline-none transition-transform active:scale-90" data-rating="1" onclick="setRating(1)">
+<span class="material-symbols-outlined text-4xl text-outline-variant hover:text-primary">star</span>
+</button>
+<button class="star-btn focus:outline-none transition-transform active:scale-90" data-rating="2" onclick="setRating(2)">
+<span class="material-symbols-outlined text-4xl text-outline-variant hover:text-primary">star</span>
+</button>
+<button class="star-btn focus:outline-none transition-transform active:scale-90" data-rating="3" onclick="setRating(3)">
+<span class="material-symbols-outlined text-4xl text-outline-variant hover:text-primary">star</span>
+</button>
+<button class="star-btn focus:outline-none transition-transform active:scale-90" data-rating="4" onclick="setRating(4)">
+<span class="material-symbols-outlined text-4xl text-outline-variant hover:text-primary">star</span>
+</button>
+<button class="star-btn focus:outline-none transition-transform active:scale-90" data-rating="5" onclick="setRating(5)">
+<span class="material-symbols-outlined text-4xl text-outline-variant hover:text-primary">star</span>
+</button>
+</div>
+<!-- Feedback Area -->
+<div class="mt-stack-lg">
+<label class="font-technical font-semibold text-xs text-on-surface-variant uppercase tracking-widest mb-3 block">Tell us more</label>
+<textarea id="feedback-text" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-stack-md font-technical text-base text-on-surface focus:ring-1 focus:ring-primary focus:border-primary transition-all min-h-[140px] resize-none" placeholder="Add a comment (optional)"></textarea>
+</div>
+</div>
+<!-- CTA Footer -->
+<div class="p-margin-mobile bg-surface-container-lowest border-t border-outline-variant">
+<button id="submit-feedback-btn" class="w-full h-14 bg-primary hover:bg-primary-container text-on-primary font-technical font-bold text-sm uppercase tracking-[0.1em] rounded shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-3">
+<span id="submit-btn-text">Submit Feedback</span>
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Universal Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 w-full max-w-screen-md mx-auto left-1/2 -translate-x-1/2 z-50 flex justify-around items-center px-margin-mobile pb-safe h-20 bg-surface-container-lowest border-t border-outline-variant">
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">home</span>
+<span class="font-technical font-bold text-[10px] uppercase mt-1">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">concierge</span>
+<span class="font-technical font-bold text-[10px] uppercase mt-1">Services</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary" href="history.html">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="font-technical font-bold text-[10px] uppercase mt-1">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="font-technical font-bold text-[10px] uppercase mt-1">Account</span>
+</a>
+</nav>
+<script>
+        requireAuth();
+
+        let currentRating = 0;
+        
+        // Initialize helper name
+        const hName = AppState.get('helperName');
+        if (hName) {
+            document.getElementById('rating-helper-name').innerText = hName;
+        }
+
+        function setRating(val) {
+            currentRating = val;
+            const starBtns = document.querySelectorAll('.star-btn span');
+            starBtns.forEach((star, index) => {
+                if (index < val) {
+                    star.classList.add('star-active');
+                    star.style.fontVariationSettings = "'FILL' 1";
+                } else {
+                    star.classList.remove('star-active');
+                    star.style.fontVariationSettings = "'FILL' 0";
+                }
+            });
+        }
+
+        document.getElementById('submit-feedback-btn').addEventListener('click', async () => {
+            if (currentRating === 0) {
+                alert("Please select a rating.");
+                return;
+            }
+
+            const btn = document.getElementById('submit-feedback-btn');
+            const originalText = document.getElementById('submit-btn-text').innerText;
+            document.getElementById('submit-btn-text').innerText = 'Submitting...';
+            btn.disabled = true;
+
+            const feedbackText = document.getElementById('feedback-text').value;
+
+            try {
+                const res = await authenticatedFetch(`${API}/rate-helper`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        helper_name: AppState.get('helperName') || "Unknown",
+                        rating: currentRating,
+                        feedback: feedbackText
+                    })
+                });
+
+                if (!res.ok) throw new Error("Failed to submit");
+                
+                // Clear state and redirect to home
+                AppState.remove('currentRequestId');
+                AppState.remove('helperName');
+                AppState.remove('serviceType');
+                window.location.href = 'index.html';
+            } catch (err) {
+                console.error("Submit Error:", err);
+                alert("Failed to submit feedback. Please try again.");
+                document.getElementById('submit-btn-text').innerText = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // Close logic
+        document.getElementById('dim-overlay').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('dim-overlay')) {
+                const sheet = document.getElementById('bottom-sheet');
+                sheet.style.transform = 'translateY(100%)';
+                setTimeout(() => {
+                    document.getElementById('dim-overlay').classList.add('hidden');
+                    window.location.href = 'index.html'; // Fallback
+                }, 400);
+            }
+        });
+    </script>
+</body></html>

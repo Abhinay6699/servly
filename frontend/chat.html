@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Servly Specialist Chat</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&amp;family=Public+Sans:wght@400&amp;family=Archivo+Narrow:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<!-- Shared App Logic -->
+<script src="app.js"></script>
+<style>
+        
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #faf9f6;
+            -webkit-font-smoothing: antialiased;
+        }
+        .chat-container {
+            height: calc(100vh - 64px - 88px);
+        }
+        /* Custom scrollbar for editorial feel */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #e0bfbe;
+            border-radius: 2px;
+        }
+    
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#1e1b18",
+                        "on-background": "#1a1c1a",
+                        "primary-container": "#7b001c",
+                        "primary-fixed-dim": "#ffb3b4",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-fixed-variant": "#55442e",
+                        "on-secondary-fixed-variant": "#4b4642",
+                        "error": "#ba1a1a",
+                        "on-primary": "#ffffff",
+                        "surface-dim": "#dbdad7",
+                        "outline-variant": "#e0bfbe",
+                        "surface-container-low": "#f4f3f1",
+                        "inverse-on-surface": "#f2f1ee",
+                        "surface-tint": "#ae2d3c",
+                        "on-tertiary": "#ffffff",
+                        "on-surface": "#1a1c1a",
+                        "tertiary": "#312310",
+                        "surface-container-high": "#e9e8e5",
+                        "tertiary-fixed-dim": "#dbc3a6",
+                        "on-surface-variant": "#584141",
+                        "on-secondary-container": "#67625e",
+                        "secondary-fixed": "#e9e1dc",
+                        "on-tertiary-container": "#b8a186",
+                        "inverse-primary": "#ffb3b4",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed-variant": "#8d1227",
+                        "secondary": "#635d5a",
+                        "surface-container": "#efeeeb",
+                        "primary-fixed": "#ffdad9",
+                        "surface-container-highest": "#e3e2e0",
+                        "surface-variant": "#e3e2e0",
+                        "on-error": "#ffffff",
+                        "background": "#faf9f6",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "primary": "#52000f",
+                        "tertiary-container": "#483823",
+                        "on-primary-container": "#ff7c83",
+                        "tertiary-fixed": "#f8dec1",
+                        "secondary-container": "#e6ded9",
+                        "surface-bright": "#faf9f6",
+                        "outline": "#8c7070",
+                        "surface": "#faf9f6",
+                        "on-primary-fixed": "#40000a",
+                        "on-tertiary-fixed": "#261907",
+                        "inverse-surface": "#2f312f",
+                        "secondary-fixed-dim": "#cdc5c0"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "48px",
+                        "margin-mobile": "16px",
+                        "unit": "8px",
+                        "gutter": "24px",
+                        "container-max": "1280px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Archivo Narrow"],
+                        "body-lg": ["Public Sans"],
+                        "technical-value": ["Archivo Narrow"],
+                        "headline-md": ["Bricolage Grotesque"],
+                        "headline-xl": ["Bricolage Grotesque"],
+                        "body-md": ["Public Sans"],
+                        "technical-data": ["Archivo Narrow"],
+                        "headline-lg": ["Bricolage Grotesque"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "technical-value": ["20px", {"lineHeight": "1", "letterSpacing": "0em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "800"}],
+                        "headline-xl": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "technical-data": ["14px", {"lineHeight": "1.2", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.03em", "fontWeight": "800"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+  </head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative m-0">
+<!-- Top Navigation Shell -->
+<header class="bg-surface sticky top-0 z-50 w-full border-b border-outline-variant/10 h-16 flex items-center justify-between px-margin-mobile">
+<div class="flex items-center gap-4">
+<button onclick="window.location.href='status.html'" class="hover:bg-surface-container-high transition-colors p-2 rounded-full">
+<span class="material-symbols-outlined text-primary">arrow_back</span>
+</button>
+<div class="flex items-center gap-3">
+<div class="relative">
+<img alt="Alex Rivers" class="w-10 h-10 rounded-full object-cover border border-outline-variant/20" data-alt="A professional headshot of a mid-40s male concierge with a warm, expert expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjpw2eiJnc--DqU8h8LlAb8xeLSr2Lud6aMTYoQx3y0_qFs8w8mRaR1-dNKKqOM96_hi2Kcx-DuEKXB_YGy-k2cNifq1U4yETmMvnE1dc1sD9M9h4Zc-ES2hoAkZSd5oy3OmlfrAIR05aIjpAZmRdCq_Ex_mg7LQ7NA2BzDDHzAZJW0ctyJBb60m9fPBNrdORcN-w5LOxqKlmp-9D7m1DYbQbBldRjoGaJw1eAe67n426AXJgQ9AMN_HCp6BExZHGPygtPlJrLy-dF"/>
+<div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-surface rounded-full"></div>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<h1 id="chat-header-name" class="font-headline-md text-headline-md tracking-[-0.03em] leading-none">Chat with Specialist</h1>
+<span class="material-symbols-outlined text-primary text-[18px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Senior Concierge</p>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="hover:bg-surface-container-high transition-colors p-2 rounded-full">
+<span class="material-symbols-outlined text-on-surface-variant">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Chat Canvas -->
+<main class="chat-container max-w-screen-md mx-auto flex flex-col px-margin-mobile py-6 overflow-y-auto space-y-8">
+<!-- Date Separator -->
+<div class="flex justify-center">
+<span class="font-technical-data text-technical-data text-on-surface-variant/60 bg-surface-container px-4 py-1 rounded-full uppercase tracking-widest">Today</span>
+</div>
+<!-- Specialist Message -->
+<div class="flex flex-col items-start gap-2 max-w-[85%] group">
+<div class="bg-surface-container-low border border-outline-variant/20 p-4 rounded-xl rounded-tl-none relative transition-all hover:bg-surface-container">
+<p class="font-body-md text-body-md text-on-surface">Hi! I've received your request and I'm currently on my way to your location. Please let me know if there are any specific instructions to reach you.</p>
+</div>
+<div class="flex items-center gap-3 px-1">
+<span class="font-technical-data text-technical-data text-on-surface-variant/40">14:28</span>
+</div>
+</div>
+<!-- User Message -->
+<div class="flex flex-col items-end gap-2 max-w-[85%] self-end group">
+<div class="bg-primary text-on-primary p-4 rounded-xl rounded-tr-none shadow-sm transition-opacity hover:opacity-95">
+<p class="font-body-md text-body-md">Thank you, Alex. I am parked near the main entrance of the building. How long will it take for you to arrive?</p>
+</div>
+<div class="flex items-center gap-2 px-1">
+<span class="font-technical-data text-technical-data text-on-surface-variant/40">14:32</span>
+<div class="flex items-center gap-0.5">
+<span class="material-symbols-outlined text-primary text-[14px]">done_all</span>
+<span class="font-technical-data text-technical-data text-primary uppercase">Seen</span>
+</div>
+</div>
+</div>
+<!-- Specialist Message with Technical Context -->
+<div class="flex flex-col items-start gap-2 max-w-[85%]">
+<div class="bg-surface-container-low border border-outline-variant/20 p-4 rounded-xl rounded-tl-none">
+<p class="font-body-md text-body-md text-on-surface">Got it. I should be there in about 10 minutes. I have all the tools needed for the job.</p>
+</div>
+<span class="font-technical-data text-technical-data text-on-surface-variant/40 px-1">14:35</span>
+</div>
+
+<!-- User Message -->
+<div class="flex flex-col items-end gap-2 max-w-[85%] self-end group">
+<div class="bg-primary text-on-primary p-4 rounded-xl rounded-tr-none shadow-sm transition-opacity hover:opacity-95">
+<p class="font-body-md text-body-md">Perfect, see you soon!</p>
+</div>
+<div class="flex items-center gap-2 px-1">
+<span class="font-technical-data text-technical-data text-on-surface-variant/40">14:36</span>
+<div class="flex items-center gap-0.5">
+<span class="material-symbols-outlined text-primary text-[14px]">done</span>
+<span class="font-technical-data text-technical-data text-primary uppercase">Sent</span>
+</div>
+</div>
+</div>
+
+<!-- User Typing Indicator (Optional Aesthetic) -->
+<div class="flex items-center gap-2 px-2">
+<div class="flex gap-1">
+<div class="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style="animation-delay: 0s"></div>
+<div class="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+<div class="w-1.5 h-1.5 bg-primary rounded-full animate-bounce" style="animation-delay: 0.4s"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant italic">Alex is typing...</span>
+</div>
+</main>
+<!-- Input Footer -->
+<footer class="fixed bottom-0 left-0 right-0 w-full bg-surface border-t border-outline-variant/10 p-4 z-50">
+<div class="max-w-screen-md mx-auto flex items-center gap-3">
+<button class="w-12 h-12 flex items-center justify-center rounded-full border border-outline-variant/20 text-on-surface-variant hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined">add</span>
+</button>
+<div class="flex-1 relative">
+<input class="w-full bg-surface-container-lowest border border-outline-variant/20 rounded-full px-6 py-3 font-body-md text-body-md focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all" placeholder="Type your message..." type="text"/>
+</div>
+<button class="w-12 h-12 bg-primary text-on-primary flex items-center justify-center rounded-full hover:shadow-lg transition-all active:scale-95">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</footer>
+<!-- Bottom Navigation Shell (Filter Logic: Suppressed because this is a task-focused sub-page/chat) -->
+<!-- The BottomNavBar is intentionally excluded here as per "Shell Visibility & Relevance" rule for Task-Focused pages -->
+<script>
+        requireAuth();
+        
+        // Populate helper name from state
+        const helperName = AppState.get('helperName');
+        if (helperName) {
+            document.getElementById('chat-header-name').innerText = `Chat with ${helperName}`;
+        }
+
+        // Poll for completion (so it redirects if the job finishes while chatting)
+        setInterval(async () => {
+            const reqId = AppState.get('currentRequestId');
+            if (reqId) {
+                try {
+                    const res = await authenticatedFetch(`${API}/request/${reqId}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.status === 'Completed') {
+                            window.location.href = 'rating.html';
+                        }
+                    }
+                } catch(e) {
+                    // Ignore background errors
+                }
+            }
+        }, 3000);
+
+        // Micro-interaction: Auto-scroll to bottom on load
+        window.onload = () => {
+            const chatBox = document.querySelector('main');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        };
+
+        // Micro-interaction: Input focus effect
+        const input = document.querySelector('input');
+        input.addEventListener('focus', () => {
+            input.parentElement.classList.add('scale-[1.01]');
+        });
+        input.addEventListener('blur', () => {
+            input.parentElement.classList.remove('scale-[1.01]');
+        });
+    </script>
+</body></html>

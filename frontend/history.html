@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Service History | Servly</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Archivo:wght@400;500;600;700&family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<!-- Shared App Logic -->
+<script src="app.js"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                "colors": {
+                    "tertiary-fixed": "#ffddb6",
+                    "surface-bright": "#f9f9f9",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed-variant": "#594325",
+                    "primary-container": "#7b001c",
+                    "surface": "#f9f9f9",
+                    "tertiary": "#342207",
+                    "on-background": "#1a1c1c",
+                    "primary-fixed": "#ffdad9",
+                    "surface-container-highest": "#e2e2e2",
+                    "surface-variant": "#e2e2e2",
+                    "surface-tint": "#ae2d3c",
+                    "surface-container-high": "#e8e8e8",
+                    "on-primary-fixed": "#40000a",
+                    "on-tertiary": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "inverse-surface": "#2f3131",
+                    "on-secondary-fixed-variant": "#474746",
+                    "secondary": "#5f5e5e",
+                    "inverse-on-surface": "#f1f1f1",
+                    "outline-variant": "#e0bfbe",
+                    "background": "#f9f9f9",
+                    "on-primary-container": "#ff7c83",
+                    "surface-container": "#eeeeee",
+                    "tertiary-fixed-dim": "#e2c19b",
+                    "surface-container-low": "#f3f3f3",
+                    "secondary-fixed": "#e5e2e1",
+                    "on-tertiary-fixed": "#291801",
+                    "surface-dim": "#dadada",
+                    "on-surface-variant": "#584141",
+                    "inverse-primary": "#ffb3b4",
+                    "on-surface": "#1a1c1c",
+                    "tertiary-container": "#4c371a",
+                    "on-primary-fixed-variant": "#8d1227",
+                    "primary": "#52000f",
+                    "surface-container-lowest": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "on-tertiary-container": "#bfa07b",
+                    "error-container": "#ffdad6",
+                    "on-secondary-fixed": "#1c1b1b",
+                    "on-primary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "secondary-fixed-dim": "#c8c6c5",
+                    "primary-fixed-dim": "#ffb3b4",
+                    "on-secondary-container": "#636262",
+                    "outline": "#8c7070",
+                    "secondary-container": "#e2dfde"
+                },
+                "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+                },
+                "spacing": {
+                    "stack-sm": "12px",
+                    "stack-lg": "48px",
+                    "unit": "4px",
+                    "gutter": "24px",
+                    "margin-desktop": "80px",
+                    "stack-md": "24px",
+                    "margin-mobile": "20px",
+                    "container-max": "1280px"
+                },
+                "fontFamily": {
+                    "headline-lg-mobile": ["Bricolage Grotesque"],
+                    "headline-lg": ["Bricolage Grotesque"],
+                    "label-md": ["Hanken Grotesk"],
+                    "body-lg": ["Hanken Grotesk"],
+                    "headline-md": ["Bricolage Grotesque"],
+                    "display-lg-mobile": ["Bricolage Grotesque"],
+                    "body-md": ["Hanken Grotesk"],
+                    "display-lg": ["Bricolage Grotesque"],
+                    "technical": ["Archivo"]
+                },
+                "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                    "headline-lg": ["32px", {"lineHeight": "1.3", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                    "label-md": ["14px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "1.4", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                    "display-lg-mobile": ["40px", {"lineHeight": "1.2", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500"}]
+                }
+            }
+        }
+    }
+</script>
+<style>
+        
+    .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+        min-height: max(884px, 100dvh);
+    }
+    .skeleton {
+        background: linear-gradient(90deg, #e2e2e2 25%, #eeeeee 50%, #e2e2e2 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-up {
+        animation: fadeInUp 0.4s ease-out forwards;
+        opacity: 0;
+    }
+
+        @media (min-width: 480px) {
+            body {
+                max-width: 430px !important;
+                margin: 0 auto !important;
+                transform: translateZ(0) !important;
+                box-shadow: 0 0 50px rgba(0,0,0,0.5), 0 0 0 10000px #374151 !important;
+            }
+        }
+    </style>
+
+</head>
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col relative m-0">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between max-w-container-max mx-auto bg-surface/90 backdrop-blur-xl px-margin-mobile h-16 border-b border-outline-variant/20 shadow-sm">
+    <div class="flex items-center gap-4">
+        <button onclick="window.location.href='index.html'" class="w-10 h-10 flex items-center justify-center hover:bg-surface-variant/50 transition-colors active:scale-95 duration-200">
+            <span class="material-symbols-outlined text-primary">arrow_back</span>
+        </button>
+        <h1 class="font-headline-md text-headline-md text-primary">History</h1>
+    </div>
+    <div class="flex items-center gap-2">
+        <button id="filter-btn" class="px-4 py-2 text-label-md bg-white border border-outline-variant/50 text-on-surface-variant rounded-full hover:bg-surface-variant/20 transition-colors flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">filter_list</span>
+            <span class="font-technical text-[13px] uppercase tracking-wide">Filter</span>
+        </button>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="flex-grow pt-20 pb-24 px-margin-mobile max-w-container-max mx-auto w-full">
+    <!-- Summary Stats Bar -->
+    <div class="flex gap-4 mb-6 overflow-x-auto pb-2" id="stats-bar">
+        <div class="flex-shrink-0 bg-white border border-outline-variant/20 rounded-lg px-5 py-3 flex flex-col items-center min-w-[100px]">
+            <span id="stat-total" class="font-headline-md text-headline-md text-primary">--</span>
+            <span class="font-technical text-[11px] text-on-surface-variant uppercase tracking-wider mt-1">Total</span>
+        </div>
+        <div class="flex-shrink-0 bg-white border border-outline-variant/20 rounded-lg px-5 py-3 flex flex-col items-center min-w-[100px]">
+            <span id="stat-completed" class="font-headline-md text-headline-md text-green-600">--</span>
+            <span class="font-technical text-[11px] text-on-surface-variant uppercase tracking-wider mt-1">Completed</span>
+        </div>
+        <div class="flex-shrink-0 bg-white border border-outline-variant/20 rounded-lg px-5 py-3 flex flex-col items-center min-w-[100px]">
+            <span id="stat-cancelled" class="font-headline-md text-headline-md text-error">--</span>
+            <span class="font-technical text-[11px] text-on-surface-variant uppercase tracking-wider mt-1">Cancelled</span>
+        </div>
+    </div>
+
+    <!-- History List Container -->
+    <div id="history-container">
+        <!-- Loading skeletons -->
+        <div class="space-y-4" id="loading-skeletons">
+            <div class="bg-white rounded-lg p-5 border border-outline-variant/10">
+                <div class="skeleton h-5 w-3/4 rounded mb-3"></div>
+                <div class="skeleton h-4 w-1/2 rounded mb-2"></div>
+                <div class="skeleton h-4 w-1/3 rounded"></div>
+            </div>
+            <div class="bg-white rounded-lg p-5 border border-outline-variant/10">
+                <div class="skeleton h-5 w-2/3 rounded mb-3"></div>
+                <div class="skeleton h-4 w-1/2 rounded mb-2"></div>
+                <div class="skeleton h-4 w-1/4 rounded"></div>
+            </div>
+            <div class="bg-white rounded-lg p-5 border border-outline-variant/10">
+                <div class="skeleton h-5 w-1/2 rounded mb-3"></div>
+                <div class="skeleton h-4 w-2/5 rounded mb-2"></div>
+                <div class="skeleton h-4 w-1/3 rounded"></div>
+            </div>
+        </div>
+
+        <!-- History items will be rendered here -->
+        <div id="history-list" class="space-y-4 hidden"></div>
+
+        <!-- Empty state -->
+        <div id="empty-state" class="hidden flex flex-col items-center justify-center py-20 text-center">
+            <div class="w-20 h-20 bg-surface-container-high rounded-full flex items-center justify-center mb-6">
+                <span class="material-symbols-outlined text-[40px] text-on-surface-variant/40">history</span>
+            </div>
+            <h3 class="font-headline-md text-headline-md text-on-surface mb-2">No service history yet</h3>
+            <p class="font-body-md text-on-surface-variant max-w-xs">Your past service requests will appear here once you've used our services.</p>
+            <button onclick="window.location.href='index.html'" class="mt-6 px-6 py-3 bg-primary text-on-primary rounded-lg font-label-md uppercase tracking-widest hover:bg-primary-container transition-colors">
+                Book a Service
+            </button>
+        </div>
+    </div>
+</main>
+
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 flex justify-around items-center px-6 pb-6 bg-surface border-t border-outline-variant/10 h-20">
+    <!-- Home -->
+    <a class="flex flex-col items-center justify-center text-on-surface-variant pt-3 hover:text-primary transition-all duration-300" href="index.html">
+        <span class="material-symbols-outlined">home</span>
+        <span class="font-label-md text-[10px] uppercase tracking-widest mt-1.5 font-bold">Home</span>
+    </a>
+    <!-- Services -->
+    <a class="flex flex-col items-center justify-center text-on-surface-variant pt-3 hover:text-primary transition-all duration-300" href="index.html">
+        <span class="material-symbols-outlined">build</span>
+        <span class="font-label-md text-[10px] uppercase tracking-widest mt-1.5 font-bold">Services</span>
+    </a>
+    <!-- History (Active) -->
+    <a class="flex flex-col items-center justify-center text-primary border-t-2 border-primary pt-3 transition-all duration-300" href="history.html">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">history</span>
+        <span class="font-label-md text-[10px] uppercase tracking-widest mt-1.5 font-bold">History</span>
+    </a>
+    <!-- Account -->
+    <a class="flex flex-col items-center justify-center text-on-surface-variant pt-3 hover:text-primary transition-all duration-300" href="#" onclick="handleLogout()">
+        <span class="material-symbols-outlined">person</span>
+        <span class="font-label-md text-[10px] uppercase tracking-widest mt-1.5 font-bold">Logout</span>
+    </a>
+</nav>
+
+<script>
+    requireAuth();
+
+    const statusConfig = {
+        'Completed':  { icon: 'check_circle', color: 'text-green-600', bg: 'bg-green-50', label: 'Completed' },
+        'Assigned':   { icon: 'schedule',     color: 'text-blue-600',  bg: 'bg-blue-50',  label: 'Assigned' },
+        'Accepted':   { icon: 'thumb_up',     color: 'text-indigo-600', bg: 'bg-indigo-50', label: 'Accepted' },
+        'In Progress':{ icon: 'engineering',  color: 'text-amber-600', bg: 'bg-amber-50', label: 'In Progress' },
+        'Cancelled':  { icon: 'cancel',       color: 'text-error',     bg: 'bg-error-container', label: 'Cancelled' }
+    };
+
+    const serviceIcons = {
+        'Roadside':    'directions_car',
+        'Electrician': 'bolt',
+        'Plumber':     'plumbing',
+        'HVAC':        'ac_unit',
+        'Carpenter':   'carpenter',
+        'General':     'build'
+    };
+
+    async function loadHistory() {
+        try {
+            const res = await authenticatedFetch(`${API}/requests?page=1&page_size=50`);
+            if (!res.ok) throw new Error(`Failed: ${res.status}`);
+            const result = await res.json();
+            const data = result.data || result;
+
+            // Hide loading, show content
+            document.getElementById('loading-skeletons').classList.add('hidden');
+
+            if (!data || data.length === 0) {
+                document.getElementById('empty-state').classList.remove('hidden');
+                return;
+            }
+
+            // Update stats
+            const total = data.length;
+            const completed = data.filter(r => r.status === 'Completed').length;
+            const cancelled = data.filter(r => r.status === 'Cancelled').length;
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-completed').textContent = completed;
+            document.getElementById('stat-cancelled').textContent = cancelled;
+
+            // Render list
+            const listEl = document.getElementById('history-list');
+            listEl.classList.remove('hidden');
+            listEl.innerHTML = data.map((req, i) => {
+                const sc = statusConfig[req.status] || statusConfig['Assigned'];
+                const sIcon = serviceIcons[req.service_type] || 'build';
+                const delay = Math.min(i * 80, 400);
+                return `
+                    <div class="fade-in-up bg-white rounded-lg border border-outline-variant/10 overflow-hidden hover:border-primary/30 transition-all duration-300 group cursor-pointer" style="animation-delay: ${delay}ms">
+                        <div class="p-5">
+                            <div class="flex items-start justify-between mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-11 h-11 bg-surface-container-high rounded-lg flex items-center justify-center group-hover:bg-primary/5 transition-colors">
+                                        <span class="material-symbols-outlined text-primary text-[22px]">${sIcon}</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-label-md text-on-surface text-base font-bold">${req.service_type || 'Service'}</h3>
+                                        <p class="font-technical text-[12px] text-on-surface-variant mt-0.5">Order #${req.id}</p>
+                                    </div>
+                                </div>
+                                <div class="${sc.bg} ${sc.color} px-3 py-1 rounded-full flex items-center gap-1.5">
+                                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">${sc.icon}</span>
+                                    <span class="font-technical text-[11px] font-bold uppercase tracking-wider">${sc.label}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 text-on-surface-variant">
+                                ${req.assigned_helper && req.assigned_helper !== 'No helper available' ? `
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px]">person</span>
+                                        <span class="font-technical text-[13px]">${req.assigned_helper}</span>
+                                    </div>
+                                ` : ''}
+                                ${req.predicted_eta ? `
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px]">schedule</span>
+                                        <span class="font-technical text-[13px]">${req.predicted_eta} min ETA</span>
+                                    </div>
+                                ` : ''}
+                                ${req.distance ? `
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="material-symbols-outlined text-[16px]">straighten</span>
+                                        <span class="font-technical text-[13px]">${req.distance} km</span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+        } catch (err) {
+            console.error("History load error:", err);
+            document.getElementById('loading-skeletons').classList.add('hidden');
+            document.getElementById('empty-state').classList.remove('hidden');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadHistory);
+</script>
+</body></html>
