@@ -1,5 +1,8 @@
-
-const API = "http://127.0.0.1:8000/api/v1";
+const API = (typeof window !== 'undefined' && window.SERVLY_API_URL) 
+    ? window.SERVLY_API_URL 
+    : ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+        ? "http://127.0.0.1:8000/api/v1" 
+        : `${(typeof window !== 'undefined' ? window.location.origin : '')}/api/v1`);
 const firebaseConfig = {
   apiKey: "AIzaSyBvidKeTNwzSmIJCPIxe6cXinFyhFj3eAs",
   authDomain: "iahrs-897a7.firebaseapp.com",
