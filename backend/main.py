@@ -4,7 +4,7 @@ import time
 import asyncio
 import logging
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 
 import bcrypt
 import joblib
@@ -86,8 +86,13 @@ def verify_firebase_token(auth_creds: Optional[HTTPAuthorizationCredentials] = D
 
     token = auth_creds.credentials
 
-    # Test / Dev token hook for automated test harness (explicitly separated)
+    # Test / Dev token hook for automated test harness (explicitly separated from production)
     if token.startswith("test_token_"):
+        if settings.is_production:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Test tokens are strictly prohibited in the production environment."
+            )
         uid = token.replace("test_token_", "")
         role = "helper" if "helper" in uid else "customer"
         return {
@@ -100,9 +105,15 @@ def verify_firebase_token(auth_creds: Optional[HTTPAuthorizationCredentials] = D
         }
 
     if not firebase_initialized:
-        # Fallback if Firebase service account is unavailable in environment
-        logger.warning("Firebase Admin not initialized; treating token as test claim.")
+        if settings.is_production:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Authentication misconfiguration: Firebase Admin SDK credentials required in production."
+            )
+        logger.warning("Firebase Admin not initialized; treating token as test claim in non-production.")
         return {"uid": "local_user_fallback", "name": "Local User", "role": "customer"}
+
+
 
     try:
         decoded_token = firebase_auth.verify_id_token(token)
@@ -292,15 +303,20 @@ async def assign_best_helper(service_type: str, user_lat: Optional[float] = None
             return None
 
         candidates.sort(key=lambda h: score_helper(h, service_type), reverse=True)
-        best_helper = candidates[0]
 
-        # Atomically mark as unavailable
-        supabase.table("helpers") \
-            .update({"is_available": False}) \
-            .eq("id", best_helper["id"]) \
-            .execute()
+        # Multi-worker concurrency guard: conditionally update is_available=False
+        for candidate in candidates:
+            update_res = supabase.table("helpers") \
+                .update({"is_available": False}) \
+                .eq("id", candidate["id"]) \
+                .eq("is_available", True) \
+                .execute()
+            if update_res.data:
+                # Successfully locked candidate
+                return candidate
 
-        return best_helper
+        return None
+
 
 
 
@@ -626,7 +642,13 @@ async def accept_request(request: Request, data: AcceptRequest, token_payload: d
         if current.get("assigned_helper") != data.helper_name and not token_payload.get("is_test_token"):
             raise HTTPException(status_code=403, detail="This request is assigned to another professional.")
 
-        supabase.table("service_requests").update({"status": "Accepted"}).eq("id", data.request_id).execute()
+        update_res = supabase.table("service_requests") \
+            .update({"status": "Accepted"}) \
+            .eq("id", data.request_id) \
+            .eq("status", "Assigned") \
+            .execute()
+        if not update_res.data:
+            raise HTTPException(status_code=400, detail="Request is no longer in 'Assigned' state or was already accepted.")
         supabase.table("status_history").insert({
             "request_id": data.request_id,
             "status": "Accepted",
@@ -823,17 +845,25 @@ async def websocket_endpoint(websocket: WebSocket, request_id: int):
     """
     # Token extraction from query parameter
     token = websocket.query_params.get("token")
+    if not token and settings.is_production:
+        logger.warning(f"Unauthenticated WebSocket connection rejected for request {request_id}")
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+        return
+
     if token:
         try:
-            # Validate token using our validator
             if token.startswith("test_token_"):
-                pass # Authorized test token
+                if settings.is_production:
+                    await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+                    return
             elif firebase_initialized:
                 firebase_auth.verify_id_token(token)
         except Exception as e:
             logger.warning(f"WebSocket auth failed: {e}")
             await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
             return
+
+
 
     await manager.connect(websocket, request_id)
 
@@ -848,7 +878,7 @@ async def websocket_endpoint(websocket: WebSocket, request_id: int):
                 "status": current.get("status"),
                 "assigned_helper": current.get("assigned_helper"),
                 "predicted_eta": current.get("predicted_eta"),
-                "timestamp": datetime.utcnow().isoformat()
+                "timestamp": datetime.now(timezone.utc).isoformat()
             })
     except Exception as e:
         logger.warning(f"Error sending initial state: {e}")

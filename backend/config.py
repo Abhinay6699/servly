@@ -4,8 +4,14 @@ from functools import lru_cache
 
 class Settings(BaseSettings):
     # App Config
-    env: str = "dev"  # dev, staging, prod
+    env: str = "dev"  # dev, staging, prod, production
+    environment: str = "dev"
     app_name: str = "Servly API"
+
+    @property
+    def is_production(self) -> bool:
+        return self.env.lower() in ("prod", "production") or self.environment.lower() in ("prod", "production")
+
     
     # Supabase Config
     supabase_url: str = ""

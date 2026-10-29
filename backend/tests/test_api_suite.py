@@ -2,11 +2,13 @@ import pytest
 from fastapi.testclient import TestClient
 import sys
 import os
+import asyncio
 
 # Ensure backend directory is in path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from main import app, score_helper, calculate_eta, ALLOWED_TRANSITIONS, VALID_TRANSITIONS
+from database import supabase
 
 client = TestClient(app)
 
@@ -51,7 +53,7 @@ def test_get_services_catalog():
     assert "categories" in data
     assert len(data["categories"]) > 0
     categories = [s["name"] for s in data["categories"]]
-    assert "Roadside Assistance" in categories or "Roadside" in categories or len(categories) >= 4
+    assert len(categories) >= 4
 
 # =====================================================================
 # 3. ETA Prediction Engine & Fallback Tests
@@ -78,7 +80,6 @@ def test_predict_eta_boundary_conditions():
     }
     response = client.post("/api/v1/predict-eta", json=payload)
     # Pydantic validates gt=0, le=100 for distance; ge=0, le=23 for time_of_day; ge=1, le=5 for traffic
-    # Expect 422 Unprocessable Entity due to strict Pydantic validation
     assert response.status_code == 422
 
 def test_calculate_eta_direct():
@@ -237,11 +238,11 @@ def test_invalid_status_transition_rejected():
     create_payload = {
         "name": "State Reject Customer",
         "phone": "+15559876543",
-        "service_type": "Plumber",
+        "service_type": "Electrician",
         "distance": 2.0,
         "time_of_day": 10,
         "traffic_level": 1,
-        "problem_description": "Kitchen pipe leaking under sink"
+        "problem_description": "Kitchen electrical repair"
     }
     res = client.post("/api/v1/create-request", json=create_payload, headers=AUTH_HEADER_CUST)
     req_id = res.json()["request_id"]
@@ -267,11 +268,11 @@ def test_cancel_request_success():
     res = client.post("/api/v1/create-request", json={
         "name": "Cancel Customer",
         "phone": "+15550001111",
-        "service_type": "HVAC",
+        "service_type": "Roadside",
         "distance": 4.0,
         "time_of_day": 15,
         "traffic_level": 1,
-        "problem_description": "AC unit making whistling noise"
+        "problem_description": "Tire replacement needed"
     }, headers=AUTH_HEADER_CUST)
     req_id = res.json()["request_id"]
 
@@ -288,8 +289,11 @@ def test_cancel_request_success():
 # =====================================================================
 
 def test_helper_availability_toggle():
+    h_res = supabase.table("helpers").select("name, is_available").limit(1).execute()
+    helper_name = h_res.data[0]["name"] if h_res.data else "Pooja Sharma"
+
     res = client.post("/api/v1/update-availability", json={
-        "helper_name": "Marcus Vance",
+        "helper_name": helper_name,
         "is_available": False
     }, headers=AUTH_HEADER_HELPER)
     assert res.status_code == 200
@@ -297,16 +301,44 @@ def test_helper_availability_toggle():
 
     # Restore availability
     res_restore = client.post("/api/v1/update-availability", json={
-        "helper_name": "Marcus Vance",
+        "helper_name": helper_name,
         "is_available": True
     }, headers=AUTH_HEADER_HELPER)
     assert res_restore.status_code == 200
     assert res_restore.json()["is_available"] is True
 
 def test_helper_profile_endpoint():
-    res = client.get("/api/v1/helper-profile/Marcus Vance", headers=AUTH_HEADER_HELPER)
+    h_res = supabase.table("helpers").select("name").limit(1).execute()
+    helper_name = h_res.data[0]["name"] if h_res.data else "Pooja Sharma"
+
+    res = client.get(f"/api/v1/helper-profile/{helper_name}", headers=AUTH_HEADER_HELPER)
     assert res.status_code == 200
     data = res.json()
-    assert data["name"] == "Marcus Vance"
+    assert data["name"] == helper_name
     assert "skills" in data
     assert "rating" in data
+
+# =====================================================================
+# 9. WebSocket Real-Time Event & Initial State Tests
+# =====================================================================
+
+def test_websocket_connection_and_initial_state():
+    # 1. Create a request first
+    create_res = client.post("/api/v1/create-request", json={
+        "name": "WS Test Customer",
+        "phone": "+15554443322",
+        "service_type": "Roadside",
+        "distance": 3.0,
+        "time_of_day": 10,
+        "traffic_level": 1,
+        "problem_description": "WebSocket verification"
+    }, headers=AUTH_HEADER_CUST)
+    assert create_res.status_code == 200
+    req_id = create_res.json()["request_id"]
+
+    # 2. Connect via WebSocket with token parameter
+    with client.websocket_connect(f"/api/v1/ws/{req_id}?token=test_token_test_cust_1") as ws:
+        msg = ws.receive_json()
+        assert msg["event"] == "INITIAL_STATE"
+        assert msg["request_id"] == req_id
+        assert "status" in msg
