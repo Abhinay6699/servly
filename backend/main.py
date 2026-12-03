@@ -1,4 +1,5 @@
 import os
+import json
 import re
 import time
 import asyncio
@@ -57,19 +58,32 @@ VALID_TRANSITIONS = ALLOWED_TRANSITIONS
 assignment_lock = asyncio.Lock()
 
 # ── Firebase Admin Setup ───────────────────────────────────────
+# Production credentials should be injected through the hosting provider's
+# secret environment variables, never committed to the repository.
 firebase_initialized = False
-firebase_cred_path = os.path.join(os.path.dirname(__file__), "iahrs-897a7-firebase-adminsdk-fbsvc-be17877fb9.json")
+firebase_cred_path = os.getenv(
+    "FIREBASE_CREDENTIALS_PATH",
+    os.path.join(os.path.dirname(__file__), "iahrs-897a7-firebase-adminsdk-fbsvc-be17877fb9.json")
+)
+firebase_service_account_json = os.getenv("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
 
 try:
-    if os.path.exists(firebase_cred_path):
+    if firebase_service_account_json:
+        cred = credentials.Certificate(json.loads(firebase_service_account_json))
+        firebase_admin.initialize_app(cred)
+        firebase_initialized = True
+        logger.info("Firebase Admin SDK initialized from environment secret.")
+    elif os.path.exists(firebase_cred_path):
         cred = credentials.Certificate(firebase_cred_path)
         firebase_admin.initialize_app(cred)
         firebase_initialized = True
-        logger.info("Firebase Admin SDK initialized successfully.")
+        logger.info("Firebase Admin SDK initialized from credential file.")
     else:
-        logger.warning(f"Firebase service account file not found at {firebase_cred_path}. Operating in fallback token verification mode.")
+        logger.warning("Firebase Admin credentials are not configured. Protected endpoints will reject requests in production.")
 except Exception as e:
-    logger.warning(f"Firebase Admin SDK initialization skipped/failed: {e}")
+    logger.exception("Firebase Admin SDK initialization failed.")
+    if settings.is_production:
+        raise RuntimeError("Firebase Admin credentials are invalid or could not be initialized.") from e
 
 security_scheme = HTTPBearer(auto_error=False)
 
