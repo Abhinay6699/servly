@@ -400,8 +400,13 @@ _db_status_message = "Uninitialized"
 
 def init_db():
     global _supabase_client, _is_fallback_mode, _db_status_message
+    is_production = os.getenv("ENVIRONMENT", os.getenv("ENV", "dev")).lower() in ("prod", "production")
+
     if not SUPABASE_URL or not SUPABASE_KEY:
-        logger.warning("Supabase credentials not configured. Using local SQLite.")
+        message = "Supabase credentials are required but not configured."
+        if is_production:
+            raise RuntimeError(message)
+        logger.warning(message + " Using local SQLite for development.")
         _supabase_client = SQLiteFallbackClient(os.path.join(os.path.dirname(__file__), "servly_local.db"))
         _is_fallback_mode = True
         _db_status_message = "Operating in local SQLite fallback mode (No credentials)"
@@ -410,15 +415,18 @@ def init_db():
     try:
         from supabase import create_client
         raw_client = create_client(SUPABASE_URL, SUPABASE_KEY)
-        # Probe existing helpers table directly on Supabase
-        res = raw_client.table("helpers").select("id").limit(1).execute()
+        # Probe an operation-critical table before accepting traffic.
+        raw_client.table("helpers").select("id").limit(1).execute()
         _supabase_client = AdaptiveSupabaseClient(raw_client)
         _is_fallback_mode = False
         _db_status_message = f"Connected directly to Supabase PostgreSQL ({SUPABASE_URL})"
         logger.info(_db_status_message)
         return _supabase_client
     except Exception as e:
-        logger.warning(f"Supabase direct connection failed ({e}). Activating SQLite repository fallback.")
+        if is_production:
+            logger.exception("Supabase connection failed during production startup.")
+            raise RuntimeError("Supabase is unavailable or its schema is not ready; refusing to start with ephemeral SQLite.") from e
+        logger.warning(f"Supabase direct connection failed ({e}). Activating SQLite repository fallback for development.")
         _supabase_client = SQLiteFallbackClient(os.path.join(os.path.dirname(__file__), "servly_local.db"))
         _is_fallback_mode = True
         _db_status_message = f"Operating in local SQLite fallback mode (Supabase connection error: {e})"
