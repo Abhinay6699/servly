@@ -85,6 +85,9 @@ except Exception as e:
     if settings.is_production:
         raise RuntimeError("Firebase Admin credentials are invalid or could not be initialized.") from e
 
+if settings.is_production and not firebase_initialized:
+    raise RuntimeError("FIREBASE_SERVICE_ACCOUNT_JSON or a valid Firebase credential file is required in production.")
+
 security_scheme = HTTPBearer(auto_error=False)
 
 def verify_firebase_token(auth_creds: Optional[HTTPAuthorizationCredentials] = Depends(security_scheme)) -> Dict[str, Any]:
